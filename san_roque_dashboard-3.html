@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>San Roque – Dashboard Financiero</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#F8FAFC;color:#1E293B;font-size:14px}
+input,select,button{font-family:inherit;font-size:13px}
+button{cursor:pointer}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-thumb{background:#CBD5E1;border-radius:9px}
+
+/* layout */
+.header{background:#fff;border-bottom:1px solid #E2E8F0;padding:12px 24px;display:flex;align-items:center;justify-content:space-between;gap:12;flex-wrap:wrap;position:sticky;top:0;z-index:50}
+.logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#F59E0B,#D97706);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.main{max-width:1400px;margin:0 auto;padding:20px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.grid-form{display:grid;grid-template-columns:300px 1fr;gap:16px;align-items:start}
+
+/* cards */
+.card{background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:18px}
+.card-title{font-size:15px;font-weight:700;color:#1E293B;margin-bottom:4px}
+.card-sub{font-size:12px;color:#64748B;margin-bottom:14px}
+
+/* kpi */
+.kpi{border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:5px}
+.kpi-label{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;opacity:.7}
+.kpi-value{font-size:24px;font-weight:700;line-height:1.1}
+.kpi-sub{font-size:11px;opacity:.6}
+
+/* tabs */
+.tabs{background:#F1F5F9;border-radius:12px;padding:4px;display:flex;gap:2px;overflow-x:auto;margin-bottom:18px}
+.tabs::-webkit-scrollbar{height:0}
+.tab{padding:8px 14px;font-size:13px;font-weight:500;border:none;background:transparent;color:#64748B;border-radius:10px;white-space:nowrap;transition:all .15s}
+.tab.active{font-weight:700;background:#fff;color:#1E293B;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+
+/* forms */
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.field label{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#64748B}
+.field input,.field select{border:1px solid #E2E8F0;border-radius:8px;padding:8px 10px;background:#fff;color:#1E293B;width:100%}
+.field input:focus,.field select:focus{outline:none;border-color:#93C5FD}
+.field .err{font-size:11px;color:#EF4444}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:6px;font-weight:600;border:none;border-radius:9px;padding:9px 16px;font-size:13px;transition:opacity .15s}
+.btn:hover{opacity:.85}
+.btn-primary{background:#2563EB;color:#fff}
+.btn-secondary{background:#F1F5F9;color:#1E293B}
+.btn-danger{background:#DC2626;color:#fff}
+.btn-success{background:#16A34A;color:#fff}
+.btn-ghost{background:transparent;color:#64748B;border:1px solid #E2E8F0}
+.btn-sm{padding:5px 10px;font-size:12px}
+
+/* table */
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead th{padding:10px 12px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#94A3B8;border-bottom:2px solid #F1F5F9;text-align:left;white-space:nowrap}
+tbody tr{border-bottom:1px solid #F8FAFC}
+tbody tr:hover{background:#FAFAFA}
+td{padding:9px 12px;vertical-align:middle}
+
+/* badge */
+.badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px;white-space:nowrap}
+
+/* accordion */
+.acc-head{width:100%;display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:#FAFAFA;border:none;text-align:left;cursor:pointer;transition:background .15s}
+.acc-head:hover{background:#F1F5F9}
+.acc-head.open-green{background:#DCFCE7}
+.acc-head.open-red{background:#FEE2E2}
+.acc-head.open-blue{background:#DBEAFE}
+.acc-body{padding:12px 14px;background:#fff;border-top:1px solid #E2E8F0;display:none}
+.acc-body.open{display:block}
+.acc-wrap{border:1px solid #E2E8F0;border-radius:10px;overflow:hidden;margin-bottom:6px}
+.acc-wrap.open-green{border-color:#86EFAC}
+.acc-wrap.open-red{border-color:#FCA5A5}
+.acc-wrap.open-blue{border-color:#93C5FD}
+
+/* progress bar */
+.prog-bg{height:6px;border-radius:99px;margin-top:4px;overflow:hidden}
+.prog-fill{height:100%;border-radius:99px}
+
+/* alert */
+.alert-amber{background:#FEF3C7;border:1px solid #FCD34D;border-radius:12px;padding:12px 14px}
+
+/* chart container */
+.chart-wrap{position:relative;width:100%}
+canvas{display:block}
+
+/* colors */
+.green{background:#DCFCE7;color:#166534;border-color:#86EFAC}
+.red-c{background:#FEE2E2;color:#991B1B;border-color:#FCA5A5}
+.blue-c{background:#DBEAFE;color:#1E40AF;border-color:#93C5FD}
+.amber-c{background:#FEF3C7;color:#92400E;border-color:#FCD34D}
+.purple-c{background:#EDE9FE;color:#5B21B6;border-color:#C4B5FD}
+.text-green{color:#166534}
+.text-red{color:#991B1B}
+.text-blue{color:#1E40AF}
+
+@media(max-width:760px){.grid2,.grid-form{grid-template-columns:1fr}.grid3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div style="display:flex;align-items:center;gap:12px">
+    <div class="logo">🍞</div>
+    <div>
+      <div style="font-size:16px;font-weight:700">Panadería San Roque</div>
+      <div id="headerSub" style="font-size:11px;color:#94A3B8">Dashboard Financiero</div>
+    </div>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+    <select id="selAnio" class="field" style="margin:0;border:1px solid #E2E8F0;border-radius:8px;padding:7px 10px;background:#fff"></select>
+    <select id="selMes" class="field" style="margin:0;border:1px solid #E2E8F0;border-radius:8px;padding:7px 10px;background:#fff"></select>
+    <div id="stockAlert" style="display:none;background:#FEF3C7;border:1px solid #FCD34D;border-radius:20px;padding:4px 12px;font-size:12px;font-weight:600;color:#92400E"></div>
+  </div>
+</div>
+
+<div class="main">
+  <div id="kpis" class="grid4" style="margin-bottom:18px"></div>
+  <div class="tabs" id="tabs"></div>
+  <div id="content"></div>
+</div>
+
+<div style="text-align:center;padding:24px 0 40px;font-size:12px;color:#CBD5E1">Dashboard Financiero · Panadería San Roque</div>
+
+<script>
+// ── DATA ─────────────────────────────────────────────────────────────────────
+const MESES=[["01","Enero"],["02","Febrero"],["03","Marzo"],["04","Abril"],["05","Mayo"],["06","Junio"],["07","Julio"],["08","Agosto"],["09","Septiembre"],["10","Octubre"],["11","Noviembre"],["12","Diciembre"]];
+const CATS_EGRESO=["Producción","Empaque","Limpieza","Servicios","Otros"];
+const PIE_COLORS=["#3B82F6","#22C55E","#F59E0B","#EF4444","#8B5CF6","#06B6D4","#EC4899"];
+
+const PRODS_0=[
+  {id:1,nombre:"Pan francés",    categoria:"Pan",          costo:0.14,precio:0.20,stock:12000,stockMin:500},
+  {id:2,nombre:"Pan yema",       categoria:"Pan",          costo:0.22,precio:0.35,stock:4000, stockMin:200},
+  {id:3,nombre:"Pan integral",   categoria:"Pan saludable",costo:0.32,precio:0.50,stock:1800, stockMin:100},
+  {id:4,nombre:"Tortas/postres", categoria:"Postres",      costo:26,  precio:45,  stock:45,   stockMin:5},
+  {id:5,nombre:"Café/bebidas",   categoria:"Bebidas",      costo:1.10,precio:4,   stock:900,  stockMin:50},
+  {id:6,nombre:"Empanadas",      categoria:"Snacks",       costo:1.70,precio:3.50,stock:1200, stockMin:100},
+];
+const VENTAS_0=[
+  {id:1,productoId:1,cantidad:45000,fecha:"2026-05-01"},
+  {id:2,productoId:2,cantidad:12000,fecha:"2026-05-05"},
+  {id:3,productoId:3,cantidad:5000, fecha:"2026-05-10"},
+  {id:4,productoId:4,cantidad:180,  fecha:"2026-05-12"},
+  {id:5,productoId:5,cantidad:2000, fecha:"2026-05-18"},
+  {id:6,productoId:6,cantidad:3000, fecha:"2026-05-21"},
+];
+const EGRESOS_0=[
+  {id:1, concepto:"Harina panadera",    categoria:"Producción",proveedor:"Molino San Luis",  obs:"Pan francés",  cantidad:120, unidad:"sacos 50kg",pu:115,  monto:13800,fecha:"2026-05-01"},
+  {id:2, concepto:"Azúcar",             categoria:"Producción",proveedor:"Makro",            obs:"",            cantidad:300, unidad:"kg",        pu:3.8,  monto:1140, fecha:"2026-05-01"},
+  {id:3, concepto:"Levadura",           categoria:"Producción",proveedor:"Distribuidor",     obs:"",            cantidad:80,  unidad:"kg",        pu:14,   monto:1120, fecha:"2026-05-01"},
+  {id:4, concepto:"Manteca vegetal",    categoria:"Producción",proveedor:"Distribuidor",     obs:"",            cantidad:180, unidad:"kg",        pu:8,    monto:1440, fecha:"2026-05-02"},
+  {id:5, concepto:"Huevos",             categoria:"Producción",proveedor:"Mercado",          obs:"",            cantidad:120, unidad:"planchas",  pu:18,   monto:2160, fecha:"2026-05-02"},
+  {id:6, concepto:"Gas GLP",            categoria:"Servicios", proveedor:"Gasera",           obs:"Horno",       cantidad:18,  unidad:"balones",   pu:65,   monto:1170, fecha:"2026-05-03"},
+  {id:7, concepto:"Bolsas y empaques",  categoria:"Empaque",   proveedor:"Mercado Central",  obs:"",            cantidad:4000,unidad:"unidades",  pu:0.08, monto:320,  fecha:"2026-05-03"},
+  {id:8, concepto:"Panadero principal", categoria:"Otros",     proveedor:"Personal",         obs:"Sueldo",      cantidad:1,   unidad:"persona",   pu:2500, monto:2500, fecha:"2026-05-05"},
+  {id:9, concepto:"Ayudantes panadería",categoria:"Otros",     proveedor:"Personal",         obs:"Sueldo",      cantidad:2,   unidad:"personas",  pu:1300, monto:2600, fecha:"2026-05-05"},
+  {id:10,concepto:"Cajera",             categoria:"Otros",     proveedor:"Personal",         obs:"Sueldo",      cantidad:1,   unidad:"persona",   pu:1200, monto:1200, fecha:"2026-05-05"},
+  {id:11,concepto:"Repartidor",         categoria:"Otros",     proveedor:"Personal",         obs:"Sueldo",      cantidad:1,   unidad:"persona",   pu:1300, monto:1300, fecha:"2026-05-05"},
+  {id:12,concepto:"Administrador",      categoria:"Otros",     proveedor:"Personal",         obs:"Sueldo",      cantidad:1,   unidad:"persona",   pu:1800, monto:1800, fecha:"2026-05-05"},
+  {id:13,concepto:"Alquiler local",     categoria:"Otros",     proveedor:"Propietario",      obs:"",            cantidad:1,   unidad:"mes",       pu:3500, monto:3500, fecha:"2026-05-07"},
+  {id:14,concepto:"Luz",                categoria:"Servicios", proveedor:"Empresa eléctrica",obs:"",            cantidad:1,   unidad:"mes",       pu:1200, monto:1200, fecha:"2026-05-07"},
+  {id:15,concepto:"Agua",               categoria:"Servicios", proveedor:"Sedapal",          obs:"",            cantidad:1,   unidad:"mes",       pu:350,  monto:350,  fecha:"2026-05-07"},
+  {id:16,concepto:"Internet",           categoria:"Servicios", proveedor:"Operador",         obs:"",            cantidad:1,   unidad:"mes",       pu:120,  monto:120,  fecha:"2026-05-07"},
+  {id:17,concepto:"Contador",           categoria:"Otros",     proveedor:"Contador",         obs:"",            cantidad:1,   unidad:"mes",       pu:400,  monto:400,  fecha:"2026-05-07"},
+  {id:18,concepto:"POS / comisiones",   categoria:"Otros",     proveedor:"Banco",            obs:"",            cantidad:1,   unidad:"mes",       pu:300,  monto:300,  fecha:"2026-05-07"},
+  {id:19,concepto:"Limpieza",           categoria:"Limpieza",  proveedor:"Mercado",          obs:"Insumos",     cantidad:1,   unidad:"mes",       pu:250,  monto:250,  fecha:"2026-05-07"},
+  {id:20,concepto:"Mantenimiento",      categoria:"Otros",     proveedor:"Técnico",          obs:"Reparaciones",cantidad:1,   unidad:"mes",       pu:500,  monto:500,  fecha:"2026-05-08"},
+  {id:21,concepto:"Publicidad / redes", categoria:"Otros",     proveedor:"Redes",            obs:"",            cantidad:1,   unidad:"mes",       pu:300,  monto:300,  fecha:"2026-05-08"},
+  {id:22,concepto:"Imprevistos",        categoria:"Otros",     proveedor:"Varios",           obs:"",            cantidad:1,   unidad:"mes",       pu:500,  monto:500,  fecha:"2026-05-09"},
+];
+
+// ── STATE ────────────────────────────────────────────────────────────────────
+function ls(key,def){try{const v=localStorage.getItem(key);return v?JSON.parse(v):def;}catch{return def;}}
+function lsSet(key,val){try{localStorage.setItem(key,JSON.stringify(val));}catch{}}
+
+let productos=ls("sr4_prods",PRODS_0);
+let ventas=ls("sr4_ventas",VENTAS_0);
+let egresos=ls("sr4_egresos",EGRESOS_0);
+function save(){lsSet("sr4_prods",productos);lsSet("sr4_ventas",ventas);lsSet("sr4_egresos",egresos);}
+
+let currentTab="dashboard";
+let currentAnio="2026";
+let currentMes="05";
+let filtros={fi:new Date().getFullYear()+"-01-01",ff:new Date().toISOString().slice(0,10),tipo:"todos",cat:"todas",q:""};
+
+// editing state
+let editProdId=null,editVentaId=null,editEgresoId=null;
+let openAccProd={},openAccEgr={};
+
+// ── HELPERS ──────────────────────────────────────────────────────────────────
+const fmt=n=>"S/ "+Number(n||0).toLocaleString("es-PE",{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmtC=n=>"S/ "+Math.round(n||0).toLocaleString("es-PE");
+const fmtN=n=>Number(n||0).toLocaleString("es-PE");
+const normKey=s=>String(s||"").trim().replace(/,+$/,"").replace(/\s+/g," ").toLowerCase();
+const normDisp=s=>String(s||"").trim().replace(/,+$/,"").replace(/\s+/g," ").replace(/\b\w/g,c=>c.toUpperCase());
+const esc=s=>String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const periodo=()=>currentAnio+"-"+currentMes;
+const esMes=f=>f&&f.slice(0,7)===periodo();
+
+// ── COMPUTE RESUMEN ───────────────────────────────────────────────────────────
+function calcResumen(){
+  const vf=ventas.filter(v=>esMes(v.fecha));
+  const ef=egresos.filter(e=>esMes(e.fecha));
+  let ing=0,cpv=0;
+  vf.forEach(v=>{const p=productos.find(x=>x.id===Number(v.productoId));if(!p)return;ing+=p.precio*Number(v.cantidad);cpv+=p.costo*Number(v.cantidad);});
+  const egr=ef.reduce((a,e)=>a+Number(e.monto),0);
+  const ubr=ing-cpv,unet=ing-egr,mrgn=ing>0?(unet/ing)*100:0;
+
+  const distEgr=ef.reduce((acc,e)=>{const x=acc.find(i=>i.nombre===e.categoria);if(x)x.monto+=Number(e.monto);else acc.push({nombre:e.categoria,monto:Number(e.monto)});return acc;},[]);
+
+  const byF={};
+  vf.forEach(v=>{const p=productos.find(x=>x.id===Number(v.productoId));if(!p)return;byF[v.fecha]=byF[v.fecha]||{fecha:v.fecha,ingresos:0,egresos:0};byF[v.fecha].ingresos+=p.precio*Number(v.cantidad);});
+  ef.forEach(e=>{byF[e.fecha]=byF[e.fecha]||{fecha:e.fecha,ingresos:0,egresos:0};byF[e.fecha].egresos+=Number(e.monto);});
+  const financiero=Object.values(byF).map(x=>({...x,utilidad:x.ingresos-x.egresos})).sort((a,b)=>a.fecha.localeCompare(b.fecha));
+
+  const pm={};
+  vf.forEach(v=>{const p=productos.find(x=>x.id===Number(v.productoId));if(!p)return;const k=normKey(p.categoria)+"||"+normKey(p.nombre);if(!pm[k])pm[k]={categoria:normDisp(p.categoria),producto:normDisp(p.nombre),cantidad:0};pm[k].cantidad+=Number(v.cantidad);});
+  const topProd=Object.values(pm).sort((a,b)=>b.cantidad-a.cantidad);
+
+  const em={};
+  ef.forEach(e=>{const k=normKey(e.categoria)+"||"+normKey(e.concepto);if(!em[k])em[k]={categoria:e.categoria,concepto:normDisp(e.concepto),monto:0};em[k].monto+=Number(e.monto);});
+  const topEgr=Object.values(em).sort((a,b)=>b.monto-a.monto);
+
+  return{ing,cpv,egr,ubr,unet,mrgn,distEgr,financiero,topProd,topEgr,stockBajo:productos.filter(p=>p.stock<=(p.stockMin||5))};
+}
+
+function calcAnual(){
+  return MESES.map(([num,nom])=>{
+    const p=currentAnio+"-"+num;
+    const vf=ventas.filter(v=>v.fecha&&v.fecha.slice(0,7)===p);
+    const ef=egresos.filter(e=>e.fecha&&e.fecha.slice(0,7)===p);
+    let ing=0;vf.forEach(v=>{const pr=productos.find(x=>x.id===Number(v.productoId));if(pr)ing+=pr.precio*Number(v.cantidad);});
+    const egr=ef.reduce((a,e)=>a+Number(e.monto),0);
+    return{mes:nom.slice(0,3),ingresos:ing,egresos:egr,utilidad:ing-egr};
+  });
+}
+
+function calcMovimientos(){
+  const ings=ventas.map(v=>{const p=productos.find(x=>x.id===Number(v.productoId));return{id:"i-"+v.id,fecha:v.fecha,tipo:"Ingreso",categoria:p?p.categoria:"Venta",concepto:p?p.nombre:"—",cantidad:v.cantidad,unidad:"unidades",monto:p?p.precio*Number(v.cantidad):0,obs:""};});
+  const egs=egresos.map(e=>({id:"e-"+e.id,fecha:e.fecha,tipo:"Egreso",categoria:e.categoria,concepto:e.concepto,cantidad:e.cantidad,unidad:e.unidad,monto:-Number(e.monto),obs:e.proveedor||e.obs||""}));
+  let saldo=0;
+  return[...ings,...egs].sort((a,b)=>a.fecha.localeCompare(b.fecha)).map(m=>{saldo+=m.monto;return{...m,saldo};}).reverse();
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+function init(){
+  // Años
+  const anioSel=document.getElementById("selAnio");
+  const anios=new Set([...ventas.map(v=>v.fecha&&v.fecha.slice(0,4)),...egresos.map(e=>e.fecha&&e.fecha.slice(0,4))].filter(Boolean));
+  const y=new Date().getFullYear();
+  for(let i=-1;i<=3;i++)anios.add(String(y+i));
+  [...anios].sort((a,b)=>b-a).forEach(a=>{const o=document.createElement("option");o.value=a;o.textContent=a;if(a===currentAnio)o.selected=true;anioSel.appendChild(o);});
+  anioSel.addEventListener("change",e=>{currentAnio=e.target.value;render();});
+
+  // Meses
+  const mesSel=document.getElementById("selMes");
+  MESES.forEach(([v,l])=>{const o=document.createElement("option");o.value=v;o.textContent=l;if(v===currentMes)o.selected=true;mesSel.appendChild(o);});
+  mesSel.addEventListener("change",e=>{currentMes=e.target.value;render();});
+
+  // Tabs
+  const tabsEl=document.getElementById("tabs");
+  [["dashboard","📊 Dashboard"],["registro","📋 Registro"],["productos","📦 Productos"],["ventas","💵 Ventas"],["egresos","📤 Egresos"]].forEach(([id,lbl])=>{
+    const b=document.createElement("button");
+    b.className="tab"+(currentTab===id?" active":"");
+    b.textContent=lbl;b.dataset.tab=id;
+    b.addEventListener("click",()=>{currentTab=id;render();});
+    tabsEl.appendChild(b);
+  });
+
+  render();
+}
+
+// ── RENDER ────────────────────────────────────────────────────────────────────
+function render(){
+  // header sub
+  document.getElementById("headerSub").textContent="Dashboard Financiero · "+(MESES.find(m=>m[0]===currentMes)||["",""])[1]+" "+currentAnio;
+
+  // tabs highlight
+  document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===currentTab));
+
+  const R=calcResumen();
+
+  // stock alert
+  const sa=document.getElementById("stockAlert");
+  if(R.stockBajo.length>0){sa.style.display="";sa.textContent="⚠ "+R.stockBajo.length+" stock bajo";}
+  else sa.style.display="none";
+
+  // KPIs
+  document.getElementById("kpis").innerHTML=[
+    {label:"Ingresos del mes",value:fmt(R.ing),sub:productos.filter(p=>ventas.some(v=>esMes(v.fecha)&&Number(v.productoId)===p.id)).length+" productos vendidos",cls:"green"},
+    {label:"Egresos del mes",value:fmt(R.egr),sub:R.distEgr.length+" categorías",cls:"red-c"},
+    {label:"Costo de ventas",value:fmt(R.cpv),sub:"Costo directo",cls:"amber-c"},
+    {label:"Utilidad neta",value:fmt(R.unet),sub:"Margen: "+R.mrgn.toFixed(1)+"%",cls:R.unet>=0?"blue-c":"red-c"},
+    {label:"Utilidad bruta",value:fmt(R.ubr),sub:"Ingresos − costo",cls:"purple-c"},
+  ].map(k=>`<div class="kpi ${k.cls}"><div class="kpi-label">${k.label}</div><div class="kpi-value">${k.value}</div><div class="kpi-sub">${k.sub}</div></div>`).join("");
+
+  // Content
+  const el=document.getElementById("content");
+  if(currentTab==="dashboard")el.innerHTML=renderDashboard(R);
+  else if(currentTab==="registro")el.innerHTML=renderRegistro();
+  else if(currentTab==="productos")el.innerHTML=renderProductos();
+  else if(currentTab==="ventas")el.innerHTML=renderVentas();
+  else if(currentTab==="egresos")el.innerHTML=renderEgresos();
+
+  bindEvents();
+  if(currentTab==="dashboard")drawCharts(R);
+}
+
+// ── DASHBOARD ─────────────────────────────────────────────────────────────────
+function renderDashboard(R){
+  // Acordeones productos
+  const prodPorCat={};
+  R.topProd.forEach(r=>{if(!prodPorCat[r.categoria])prodPorCat[r.categoria]=[];prodPorCat[r.categoria].push(r);});
+  const maxCant=Math.max(...R.topProd.map(r=>r.cantidad),1);
+  const totProd=Object.fromEntries(Object.entries(prodPorCat).map(([c,its])=>[c,its.reduce((a,r)=>a+r.cantidad,0)]));
+
+  const accProds=Object.entries(prodPorCat).map(([cat,items])=>{
+    const open=openAccProd[cat];
+    return`<div class="acc-wrap${open?" open-blue":""}">
+      <button class="acc-head${open?" open-blue":""}" data-acc-prod="${esc(cat)}">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="font-size:12px;display:inline-block;transform:${open?"rotate(90deg)":"rotate(0deg)"}">▶</span>
+          <span style="font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.05em">${esc(cat)}</span>
+          <span style="font-size:11px;color:#94A3B8">(${items.length} prod.)</span>
+        </div>
+        <span style="font-weight:700;font-size:13px">${fmtN(totProd[cat])} u.</span>
+      </button>
+      <div class="acc-body${open?" open":""}">
+        ${items.map(r=>`<div style="margin-bottom:10px">
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+            <span style="font-weight:600;font-size:13px">${esc(r.producto)}</span>
+            <span style="font-weight:700;color:#166534;font-size:13px">${fmtN(r.cantidad)} u.</span>
+          </div>
+          <div class="prog-bg" style="background:#DCFCE7"><div class="prog-fill" style="width:${Math.min(100,(r.cantidad/maxCant)*100)}%;background:#22C55E"></div></div>
+        </div>`).join("")}
+      </div>
+    </div>`;
+  }).join("");
+
+  // Acordeones egresos
+  const egrPorCat={};
+  R.topEgr.forEach(r=>{if(!egrPorCat[r.categoria])egrPorCat[r.categoria]=[];egrPorCat[r.categoria].push(r);});
+  const maxMonto=Math.max(...R.topEgr.map(r=>r.monto),1);
+  const totEgr=Object.fromEntries(Object.entries(egrPorCat).map(([c,its])=>[c,its.reduce((a,r)=>a+r.monto,0)]));
+
+  const accEgrs=Object.entries(egrPorCat).map(([cat,items])=>{
+    const open=openAccEgr[cat];
+    return`<div class="acc-wrap${open?" open-red":""}">
+      <button class="acc-head${open?" open-red":""}" data-acc-egr="${esc(cat)}">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="font-size:12px;display:inline-block;transform:${open?"rotate(90deg)":"rotate(0deg)"}">▶</span>
+          <span style="font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.05em">${esc(cat)}</span>
+          <span style="font-size:11px;color:#94A3B8">(${items.length} ítem${items.length!==1?"s":""})</span>
+        </div>
+        <span style="font-weight:700;font-size:13px">${fmt(totEgr[cat])}</span>
+      </button>
+      <div class="acc-body${open?" open":""}">
+        ${items.map(r=>`<div style="margin-bottom:10px">
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+            <span style="font-weight:600;font-size:13px">${esc(r.concepto)}</span>
+            <span style="font-weight:700;color:#991B1B;font-size:13px">${fmt(r.monto)}</span>
+          </div>
+          <div class="prog-bg" style="background:#FEE2E2"><div class="prog-fill" style="width:${Math.min(100,(r.monto/maxMonto)*100)}%;background:#EF4444"></div></div>
+        </div>`).join("")}
+      </div>
+    </div>`;
+  }).join("");
+
+  // Anual select
+  const catsProd=[...new Set(productos.map(p=>p.categoria))].sort();
+  const firstCat=catsProd[0]||"";
+  const firstProd=productos.find(p=>p.categoria===firstCat);
+
+  const stockBajoHTML=R.stockBajo.length===0?"":
+    `<div class="card" style="margin-top:0">
+      <div class="card-title">⚠ Alertas de stock bajo</div>
+      <div class="grid4" style="margin-top:12px">
+        ${R.stockBajo.map(p=>`<div class="alert-amber">
+          <div style="font-weight:700;color:#92400E;margin-bottom:4px">${esc(p.nombre)}</div>
+          <div style="font-size:12px;color:#B45309">Stock: <strong>${fmtN(p.stock)}</strong></div>
+          <div style="font-size:11px;color:#B45309">Mínimo: ${fmtN(p.stockMin||5)}</div>
+          <div class="prog-bg" style="margin-top:8px;background:#FEF3C7"><div class="prog-fill" style="width:${Math.min(100,(p.stock/((p.stockMin||5)*3))*100)}%;background:#F59E0B"></div></div>
+        </div>`).join("")}
+      </div>
+    </div>`;
+
+  return`
+  <div style="display:flex;flex-direction:column;gap:16px">
+
+    <div class="grid2">
+      <div class="card">
+        <div class="card-title">Evolución financiera del mes</div>
+        <div class="card-sub">Ingresos, egresos y utilidad por día</div>
+        <div class="chart-wrap"><canvas id="chartFinanciero" height="220"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Egresos por categoría</div>
+        <div class="card-sub">Total: ${fmt(R.egr)}</div>
+        <div class="chart-wrap"><canvas id="chartPie" height="220"></canvas></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Resumen anual ${currentAnio}</div>
+      <div class="card-sub">Ingresos, egresos y utilidad mensual</div>
+      <div class="chart-wrap"><canvas id="chartAnual" height="200"></canvas></div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="card-title">Productos más vendidos por categoría</div>
+        <div class="card-sub">Clic en una categoría para ver el detalle</div>
+        ${R.topProd.length===0?'<p style="color:#94A3B8;font-size:13px">Sin ventas en este mes.</p>':accProds}
+      </div>
+      <div class="card">
+        <div class="card-title">Egresos más altos por categoría</div>
+        <div class="card-sub">Clic en una categoría para ver el detalle</div>
+        ${R.topEgr.length===0?'<p style="color:#94A3B8;font-size:13px">Sin egresos en este mes.</p>':accEgrs}
+      </div>
+    </div>
+
+    ${stockBajoHTML}
+  </div>`;
+}
+
+// ── CHARTS ────────────────────────────────────────────────────────────────────
+function drawCharts(R){
+  // Financiero line chart
+  const ctxF=document.getElementById("chartFinanciero");
+  if(ctxF&&R.financiero.length>0){
+    const ctx=ctxF.getContext("2d");
+    const labels=R.financiero.map(d=>d.fecha.slice(5));
+    const w=ctxF.parentElement.clientWidth||600;
+    ctxF.width=w;ctxF.height=220;
+    drawLineChart(ctx,w,220,labels,[
+      {data:R.financiero.map(d=>d.ingresos),color:"#22C55E",label:"Ingresos",fill:"rgba(34,197,94,.15)"},
+      {data:R.financiero.map(d=>d.egresos),color:"#EF4444",label:"Egresos",fill:"rgba(239,68,68,.1)"},
+      {data:R.financiero.map(d=>d.utilidad),color:"#3B82F6",label:"Utilidad",fill:null},
+    ]);
+  }
+
+  // Pie egresos
+  const ctxP=document.getElementById("chartPie");
+  if(ctxP&&R.distEgr.length>0){
+    const w=ctxP.parentElement.clientWidth||300;
+    ctxP.width=w;ctxP.height=220;
+    drawPieChart(ctxP.getContext("2d"),w,220,R.distEgr.map(d=>d.nombre),R.distEgr.map(d=>d.monto));
+  }
+
+  // Anual bar chart
+  const ctxA=document.getElementById("chartAnual");
+  if(ctxA){
+    const anual=calcAnual();
+    const w=ctxA.parentElement.clientWidth||800;
+    ctxA.width=w;ctxA.height=200;
+    drawBarLineChart(ctxA.getContext("2d"),w,200,anual.map(d=>d.mes),[
+      {data:anual.map(d=>d.ingresos),color:"#22C55E",label:"Ingresos"},
+      {data:anual.map(d=>d.egresos),color:"#EF4444",label:"Egresos"},
+    ],{data:anual.map(d=>d.utilidad),color:"#3B82F6",label:"Utilidad"});
+  }
+}
+
+// ── PURE CANVAS CHARTS ────────────────────────────────────────────────────────
+function drawLineChart(ctx,W,H,labels,series){
+  const pad={top:20,right:20,bottom:40,left:70};
+  const cw=W-pad.left-pad.right,ch=H-pad.top-pad.bottom;
+  ctx.clearRect(0,0,W,H);
+  if(!labels.length)return;
+
+  const allVals=series.flatMap(s=>s.data).filter(v=>isFinite(v));
+  if(!allVals.length)return;
+  const mn=Math.min(0,...allVals),mx=Math.max(...allVals);
+  const range=mx-mn||1;
+
+  const x=i=>pad.left+i*(cw/(labels.length-1||1));
+  const y=v=>pad.top+ch-(((v-mn)/range)*ch);
+
+  // grid
+  ctx.strokeStyle="#F1F5F9";ctx.lineWidth=1;
+  for(let i=0;i<=4;i++){const yy=pad.top+i*(ch/4);ctx.beginPath();ctx.moveTo(pad.left,yy);ctx.lineTo(pad.left+cw,yy);ctx.stroke();}
+
+  // y labels
+  ctx.fillStyle="#94A3B8";ctx.font="10px sans-serif";ctx.textAlign="right";
+  for(let i=0;i<=4;i++){const v=mx-(i*(range/4));ctx.fillText(fmtC(v),pad.left-6,pad.top+i*(ch/4)+4);}
+
+  // x labels
+  ctx.textAlign="center";
+  const step=Math.max(1,Math.floor(labels.length/8));
+  labels.forEach((l,i)=>{if(i%step===0)ctx.fillText(l,x(i),H-pad.bottom+16);});
+
+  // zero line
+  if(mn<0&&mx>0){ctx.strokeStyle="#CBD5E1";ctx.lineWidth=1;const yy=y(0);ctx.beginPath();ctx.moveTo(pad.left,yy);ctx.lineTo(pad.left+cw,yy);ctx.stroke();}
+
+  // series
+  series.forEach(s=>{
+    if(s.fill){
+      ctx.beginPath();
+      ctx.moveTo(x(0),y(s.data[0]));
+      s.data.forEach((v,i)=>i>0&&ctx.lineTo(x(i),y(v)));
+      ctx.lineTo(x(s.data.length-1),pad.top+ch);
+      ctx.lineTo(x(0),pad.top+ch);
+      ctx.closePath();
+      ctx.fillStyle=s.fill;ctx.fill();
+    }
+    ctx.beginPath();ctx.strokeStyle=s.color;ctx.lineWidth=2.5;ctx.lineJoin="round";
+    s.data.forEach((v,i)=>i===0?ctx.moveTo(x(i),y(v)):ctx.lineTo(x(i),y(v)));
+    ctx.stroke();
+  });
+
+  // legend
+  let lx=pad.left;
+  series.forEach(s=>{ctx.fillStyle=s.color;ctx.fillRect(lx,5,12,10);ctx.fillStyle="#475569";ctx.font="11px sans-serif";ctx.textAlign="left";ctx.fillText(s.label,lx+16,14);lx+=ctx.measureText(s.label).width+36;});
+}
+
+function drawPieChart(ctx,W,H,labels,values){
+  ctx.clearRect(0,0,W,H);
+  const total=values.reduce((a,v)=>a+v,0);
+  if(!total)return;
+  const cx=W/2,cy=H/2-10,r=Math.min(W,H)*0.35;
+  let angle=-Math.PI/2;
+  values.forEach((v,i)=>{
+    const slice=(v/total)*Math.PI*2;
+    ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,angle,angle+slice);ctx.closePath();
+    ctx.fillStyle=PIE_COLORS[i%PIE_COLORS.length];ctx.fill();
+    ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.stroke();
+    // label
+    const mid=angle+slice/2;
+    if(slice>0.2){
+      const lx=cx+Math.cos(mid)*(r*0.65),ly=cy+Math.sin(mid)*(r*0.65);
+      ctx.fillStyle="#fff";ctx.font="bold 11px sans-serif";ctx.textAlign="center";
+      ctx.fillText(Math.round((v/total)*100)+"%",lx,ly+4);
+    }
+    angle+=slice;
+  });
+  // legend bottom
+  let lx=10,ly=H-14;
+  labels.forEach((l,i)=>{
+    const short=l.length>12?l.slice(0,12)+"…":l;
+    ctx.fillStyle=PIE_COLORS[i%PIE_COLORS.length];ctx.fillRect(lx,ly-9,10,9);
+    ctx.fillStyle="#475569";ctx.font="10px sans-serif";ctx.textAlign="left";
+    const tw=ctx.measureText(short).width;
+    ctx.fillText(short,lx+13,ly);
+    lx+=tw+26;
+    if(lx>W-80){lx=10;ly+=14;}
+  });
+}
+
+function drawBarLineChart(ctx,W,H,labels,bars,line){
+  const pad={top:20,right:20,bottom:40,left:70};
+  const cw=W-pad.left-pad.right,ch=H-pad.top-pad.bottom;
+  ctx.clearRect(0,0,W,H);
+  if(!labels.length)return;
+  const allVals=[...bars.flatMap(b=>b.data),...line.data].filter(v=>isFinite(v));
+  const mn=Math.min(0,...allVals),mx=Math.max(...allVals);
+  const range=mx-mn||1;
+  const yv=v=>pad.top+ch-((v-mn)/range)*ch;
+  const bw=Math.max(4,(cw/labels.length)*0.35);
+  const gap=(cw/labels.length);
+
+  ctx.strokeStyle="#F1F5F9";ctx.lineWidth=1;
+  for(let i=0;i<=4;i++){const yy=pad.top+i*(ch/4);ctx.beginPath();ctx.moveTo(pad.left,yy);ctx.lineTo(pad.left+cw,yy);ctx.stroke();}
+  ctx.fillStyle="#94A3B8";ctx.font="10px sans-serif";ctx.textAlign="right";
+  for(let i=0;i<=4;i++){const v=mx-(i*(range/4));ctx.fillText(fmtC(v),pad.left-6,pad.top+i*(ch/4)+4);}
+
+  const step=Math.max(1,Math.floor(labels.length/8));
+  ctx.textAlign="center";
+  labels.forEach((l,i)=>{if(i%step===0)ctx.fillText(l,pad.left+i*gap+gap/2,H-pad.bottom+16);});
+
+  bars.forEach((b,bi)=>{
+    b.data.forEach((v,i)=>{
+      const bx=pad.left+i*gap+gap/2+(bi-bars.length/2+0.5)*(bw+2);
+      const by=yv(Math.max(0,v)),bh=Math.abs(yv(0)-yv(v));
+      ctx.fillStyle=b.color+"CC";
+      ctx.beginPath();
+      if(ctx.roundRect)ctx.roundRect(bx-bw/2,by,bw,bh,3);
+      else ctx.rect(bx-bw/2,by,bw,bh);
+      ctx.fill();
+    });
+  });
+
+  ctx.beginPath();ctx.strokeStyle=line.color;ctx.lineWidth=2.5;ctx.lineJoin="round";
+  line.data.forEach((v,i)=>{const lx=pad.left+i*gap+gap/2;i===0?ctx.moveTo(lx,yv(v)):ctx.lineTo(lx,yv(v));});
+  ctx.stroke();
+  line.data.forEach((v,i)=>{const lx=pad.left+i*gap+gap/2;ctx.beginPath();ctx.arc(lx,yv(v),4,0,Math.PI*2);ctx.fillStyle=line.color;ctx.fill();});
+
+  // legend
+  let lx=pad.left;
+  [...bars,line].forEach(s=>{ctx.fillStyle=s.color;ctx.fillRect(lx,5,12,10);ctx.fillStyle="#475569";ctx.font="11px sans-serif";ctx.textAlign="left";ctx.fillText(s.label,lx+16,14);lx+=ctx.measureText(s.label).width+36;});
+}
+
+// ── REGISTRO ──────────────────────────────────────────────────────────────────
+function getMovsFiltrados(){
+  const movs=calcMovimientos();
+  return movs.filter(m=>{
+    if(m.fecha<filtros.fi||m.fecha>filtros.ff)return false;
+    if(filtros.tipo!=="todos"&&m.tipo!==filtros.tipo)return false;
+    if(filtros.cat!=="todas"&&m.categoria!==filtros.cat)return false;
+    if(filtros.q&&!m.concepto.toLowerCase().includes(filtros.q.toLowerCase()))return false;
+    return true;
+  });
+}
+
+function renderRegistro(){
+  const movs=calcMovimientos();
+  const cats=["todas",...new Set(movs.map(m=>m.categoria))];
+  const mf=getMovsFiltrados();
+  let ti=0,te=0;mf.forEach(m=>m.monto>0?ti+=m.monto:te+=Math.abs(m.monto));
+  const util=ti-te;
+
+  return`
+  <div style="display:flex;flex-direction:column;gap:14px">
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;justify-content:space-between">
+        <div style="display:flex;flex-wrap:wrap;gap:10px">
+          <div class="field" style="margin:0"><label>Desde</label><input type="date" id="fFi" value="${filtros.fi}" style="width:140px"></div>
+          <div class="field" style="margin:0"><label>Hasta</label><input type="date" id="fFf" value="${filtros.ff}" style="width:140px"></div>
+          <div class="field" style="margin:0"><label>Tipo</label><select id="fTipo" style="width:120px">
+            <option value="todos"${filtros.tipo==="todos"?" selected":""}>Todos</option>
+            <option value="Ingreso"${filtros.tipo==="Ingreso"?" selected":""}>Ingresos</option>
+            <option value="Egreso"${filtros.tipo==="Egreso"?" selected":""}>Egresos</option>
+          </select></div>
+          <div class="field" style="margin:0"><label>Categoría</label><select id="fCat" style="width:140px">
+            ${cats.map(c=>`<option value="${esc(c)}"${filtros.cat===c?" selected":""}>${c==="todas"?"Todas":esc(c)}</option>`).join("")}
+          </select></div>
+          <div class="field" style="margin:0"><label>Buscar</label><input id="fQ" value="${esc(filtros.q)}" placeholder="Concepto..." style="width:150px"></div>
+        </div>
+        <button class="btn btn-success" id="btnExcel">📥 Descargar Excel (${mf.length} filas)</button>
+      </div>
+    </div>
+
+    <div class="grid3">
+      <div style="background:#DCFCE7;border:1px solid #86EFAC;border-radius:12px;padding:14px 18px;text-align:center">
+        <div style="font-size:11px;font-weight:700;color:#166534;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px">Ingresos filtrados</div>
+        <div style="font-size:22px;font-weight:700;color:#166534">${fmt(ti)}</div>
+      </div>
+      <div style="background:#FEE2E2;border:1px solid #FCA5A5;border-radius:12px;padding:14px 18px;text-align:center">
+        <div style="font-size:11px;font-weight:700;color:#991B1B;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px">Egresos filtrados</div>
+        <div style="font-size:22px;font-weight:700;color:#991B1B">${fmt(te)}</div>
+      </div>
+      <div style="background:${util>=0?"#DBEAFE":"#FEE2E2"};border:1px solid ${util>=0?"#93C5FD":"#FCA5A5"};border-radius:12px;padding:14px 18px;text-align:center">
+        <div style="font-size:11px;font-weight:700;color:${util>=0?"#1E40AF":"#991B1B"};text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px">Utilidad</div>
+        <div style="font-size:22px;font-weight:700;color:${util>=0?"#1E40AF":"#991B1B"}">${fmt(util)}</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr>
+            <th>Fecha</th><th>Tipo</th><th>Categoría</th><th>Concepto</th><th>Cantidad</th><th>Observación</th><th style="text-align:right">Monto</th><th style="text-align:right">Saldo</th>
+          </tr></thead>
+          <tbody>
+            ${mf.length===0?`<tr><td colspan="8" style="text-align:center;padding:32px;color:#94A3B8">Sin movimientos en el rango seleccionado.</td></tr>`
+            :mf.map((m,i)=>`<tr style="background:${i%2===0?"#fff":"#FAFAFA"}">
+              <td style="color:#64748B;font-size:12px">${m.fecha}</td>
+              <td><span class="badge" style="background:${m.tipo==="Ingreso"?"#DCFCE7":"#FEE2E2"};color:${m.tipo==="Ingreso"?"#166534":"#991B1B"};border:1px solid ${m.tipo==="Ingreso"?"#86EFAC":"#FCA5A5"}">${m.tipo}</span></td>
+              <td style="color:#475569;font-size:12px">${esc(m.categoria)}</td>
+              <td style="font-weight:600">${esc(m.concepto)}</td>
+              <td style="color:#64748B">${fmtN(m.cantidad)} ${esc(m.unidad)}</td>
+              <td style="color:#94A3B8;font-size:12px">${esc(m.obs)}</td>
+              <td style="text-align:right;font-weight:700;color:${m.monto>=0?"#166534":"#991B1B"}">${fmt(m.monto)}</td>
+              <td style="text-align:right;font-weight:600;color:#334155">${fmt(m.saldo)}</td>
+            </tr>`).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ── PRODUCTOS ─────────────────────────────────────────────────────────────────
+function renderProductos(){
+  const p=editProdId?productos.find(x=>x.id===editProdId):{};
+  return`
+  <div class="grid-form">
+    <div class="card">
+      <div class="card-title" style="margin-bottom:14px">${editProdId?"Editar producto":"Nuevo producto"}</div>
+      ${editProdId?`<div style="background:#DBEAFE;border:1px solid #93C5FD;border-radius:8px;padding:8px 12px;font-size:12px;color:#1E40AF;margin-bottom:12px">Editando producto existente.</div>`:""}
+      <div class="field"><label>Nombre *</label><input id="pNombre" value="${esc(p.nombre||"")}" placeholder="Ej. Pan francés"></div>
+      <div class="field"><label>Categoría</label><input id="pCategoria" value="${esc(p.categoria||"")}" placeholder="Ej. Pan, Postres…"></div>
+      <div class="field-row">
+        <div class="field"><label>Costo *</label><input id="pCosto" type="number" min="0" step="0.01" value="${p.costo||""}"></div>
+        <div class="field"><label>Precio *</label><input id="pPrecio" type="number" min="0" step="0.01" value="${p.precio||""}"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Stock</label><input id="pStock" type="number" min="0" value="${p.stock||0}"></div>
+        <div class="field"><label>Stock mín.</label><input id="pStockMin" type="number" min="0" value="${p.stockMin||0}"></div>
+      </div>
+      <div id="pMargenPreview" style="font-size:12px;color:#166534;background:#DCFCE7;border:1px solid #86EFAC;border-radius:8px;padding:8px 12px;margin-bottom:10px;display:none"></div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-primary" id="btnGuardarProd" style="flex:1">${editProdId?"Actualizar":"Guardar"}</button>
+        ${editProdId?`<button class="btn btn-ghost" id="btnCancelProd">Cancelar</button>`:""}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="margin-bottom:14px">Productos (${productos.length})</div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr>
+            <th>Producto</th><th>Categoría</th><th style="text-align:right">Costo</th><th style="text-align:right">Precio</th><th style="text-align:right">Margen</th><th style="text-align:right">Stock</th><th style="text-align:right">Mín</th><th>Acciones</th>
+          </tr></thead>
+          <tbody>
+            ${productos.map((p,i)=>{
+              const mrg=p.precio>0?((p.precio-p.costo)/p.precio)*100:0;
+              const bajo=p.stock<=(p.stockMin||5);
+              const mcolor=mrg>35?"#166534":mrg>20?"#92400E":"#991B1B";
+              const mbg=mrg>35?"#DCFCE7":mrg>20?"#FEF3C7":"#FEE2E2";
+              const mborder=mrg>35?"#86EFAC":mrg>20?"#FCD34D":"#FCA5A5";
+              return`<tr style="background:${i%2===0?"#fff":"#FAFAFA"}">
+                <td style="font-weight:600">${esc(p.nombre)}</td>
+                <td style="color:#64748B;font-size:12px">${esc(p.categoria)}</td>
+                <td style="text-align:right">${fmt(p.costo)}</td>
+                <td style="text-align:right;font-weight:600">${fmt(p.precio)}</td>
+                <td style="text-align:right"><span class="badge" style="background:${mbg};color:${mcolor};border:1px solid ${mborder}">${mrg.toFixed(0)}%</span></td>
+                <td style="text-align:right;font-weight:${bajo?700:400};color:${bajo?"#92400E":"inherit"}">${fmtN(p.stock)}${bajo?" ⚠":""}</td>
+                <td style="text-align:right;color:#94A3B8">${fmtN(p.stockMin||0)}</td>
+                <td><div style="display:flex;gap:6px">
+                  <button class="btn btn-secondary btn-sm" data-edit-prod="${p.id}">✏</button>
+                  <button class="btn btn-danger btn-sm" data-del-prod="${p.id}">🗑</button>
+                </div></td>
+              </tr>`;
+            }).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ── VENTAS ────────────────────────────────────────────────────────────────────
+function renderVentas(){
+  const v=editVentaId?ventas.find(x=>x.id===editVentaId):{};
+  const selProd=v.productoId?productos.find(x=>x.id===Number(v.productoId)):null;
+  const cant=Number(v.cantidad||0);
+  return`
+  <div class="grid-form">
+    <div class="card">
+      <div class="card-title" style="margin-bottom:14px">${editVentaId?"Editar venta":"Registrar venta"}</div>
+      <div class="field"><label>Producto *</label>
+        <select id="vProd">
+          <option value="">Seleccionar...</option>
+          ${productos.map(p=>`<option value="${p.id}"${v.productoId===p.id?" selected":""}>${esc(p.nombre)} (stock: ${fmtN(p.stock)})</option>`).join("")}
+        </select>
+      </div>
+      <div class="field"><label>Cantidad *</label><input id="vCant" type="number" min="1" value="${v.cantidad||""}"></div>
+      <div class="field"><label>Fecha *</label><input id="vFecha" type="date" value="${v.fecha||new Date().toISOString().slice(0,10)}"></div>
+      ${selProd&&cant>0?`<div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:10px 14px;font-size:12px;margin-bottom:10px">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="color:#64748B">Ingreso</span><span style="font-weight:700;color:#166534">${fmt(selProd.precio*cant)}</span></div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="color:#64748B">Costo</span><span style="font-weight:600;color:#991B1B">${fmt(selProd.costo*cant)}</span></div>
+        <div style="display:flex;justify-content:space-between;border-top:1px solid #E2E8F0;padding-top:6px"><span style="color:#64748B">Utilidad bruta</span><span style="font-weight:700;color:#1E40AF">${fmt((selProd.precio-selProd.costo)*cant)}</span></div>
+      </div>`:""}
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-primary" id="btnGuardarVenta" style="flex:1">${editVentaId?"Actualizar":"Registrar"}</button>
+        ${editVentaId?`<button class="btn btn-ghost" id="btnCancelVenta">Cancelar</button>`:""}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="margin-bottom:14px">Ventas registradas (${ventas.length})</div>
+      <div style="display:flex;flex-direction:column;gap:8px;max-height:600px;overflow-y:auto">
+        ${[...ventas].sort((a,b)=>b.id-a.id).map(v=>{
+          const p=productos.find(x=>x.id===Number(v.productoId));
+          if(!p)return"";
+          return`<div style="background:#FAFAFA;border:1px solid #F1F5F9;border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+            <div>
+              <div style="font-weight:600;font-size:14px">${esc(p.nombre)}</div>
+              <div style="font-size:12px;color:#64748B;margin-top:2px">${v.fecha} · ${fmtN(v.cantidad)} unidades</div>
+              <div style="display:flex;gap:12px;margin-top:6px;font-size:12px">
+                <span style="color:#166534;font-weight:600">Ingreso: ${fmt(p.precio*v.cantidad)}</span>
+                <span style="color:#1E40AF;font-weight:600">Utilidad: ${fmt((p.precio-p.costo)*v.cantidad)}</span>
+              </div>
+            </div>
+            <div style="display:flex;gap:6px">
+              <button class="btn btn-secondary btn-sm" data-edit-venta="${v.id}">✏</button>
+              <button class="btn btn-danger btn-sm" data-del-venta="${v.id}">🗑</button>
+            </div>
+          </div>`;
+        }).join("")}
+      </div>
+    </div>
+  </div>`;
+}
+
+// ── EGRESOS ───────────────────────────────────────────────────────────────────
+function renderEgresos(){
+  const e=editEgresoId?egresos.find(x=>x.id===editEgresoId):{};
+  const total=Number(e.cantidad||0)*Number(e.pu||0);
+  const egrCat=CATS_EGRESO.map(cat=>{const items=egresos.filter(x=>x.categoria===cat).sort((a,b)=>b.id-a.id);return{cat,items,total:items.reduce((a,x)=>a+Number(x.monto),0)};}).filter(g=>g.items.length>0);
+  return`
+  <div class="grid-form">
+    <div class="card">
+      <div class="card-title" style="margin-bottom:14px">${editEgresoId?"Editar egreso":"Nuevo egreso"}</div>
+      <div class="field"><label>Concepto *</label><input id="eConcepto" value="${esc(e.concepto||"")}" placeholder="Ej. Harina, Gas…"></div>
+      <div class="field"><label>Categoría</label><select id="eCat">
+        ${CATS_EGRESO.map(c=>`<option value="${c}"${(e.categoria||"Producción")===c?" selected":""}>${c}</option>`).join("")}
+      </select></div>
+      <div class="field"><label>Proveedor</label><input id="eProveedor" value="${esc(e.proveedor||"")}" placeholder="Ej. Makro"></div>
+      <div class="field-row">
+        <div class="field"><label>Cantidad *</label><input id="eCant" type="number" min="0.01" step="any" value="${e.cantidad||""}"></div>
+        <div class="field"><label>Unidad</label><input id="eUnidad" value="${esc(e.unidad||"")}" placeholder="kg, sacos…"></div>
+      </div>
+      <div class="field"><label>Precio unitario *</label><input id="ePu" type="number" min="0" step="0.01" value="${e.pu||""}"></div>
+      ${e.cantidad&&e.pu?`<div style="background:#FEE2E2;border:1px solid #FCA5A5;border-radius:8px;padding:8px 12px;font-size:13px;font-weight:700;color:#991B1B;margin-bottom:10px">Total: ${fmt(total)}</div>`:""}
+      <div class="field"><label>Observación</label><input id="eObs" value="${esc(e.obs||"")}" placeholder="Opcional"></div>
+      <div class="field"><label>Fecha *</label><input id="eFecha" type="date" value="${e.fecha||new Date().toISOString().slice(0,10)}"></div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-primary" id="btnGuardarEgreso" style="flex:1">${editEgresoId?"Actualizar":"Guardar"}</button>
+        ${editEgresoId?`<button class="btn btn-ghost" id="btnCancelEgreso">Cancelar</button>`:""}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="margin-bottom:14px">Egresos por categoría</div>
+      <div style="display:flex;flex-direction:column;gap:14px;max-height:700px;overflow-y:auto">
+        ${egrCat.map(g=>`
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#F1F5F9;border-radius:12px 12px 0 0;border-bottom:1px solid #E2E8F0">
+              <div><div style="font-weight:700;font-size:14px">${esc(g.cat)}</div><div style="font-size:11px;color:#94A3B8">${g.items.length} registros</div></div>
+              <div style="font-weight:700;font-size:16px;color:#991B1B">${fmt(g.total)}</div>
+            </div>
+            <div style="border:1px solid #F1F5F9;border-top:none;border-radius:0 0 12px 12px;overflow:hidden">
+              ${g.items.map((e,i)=>`<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:10px 14px;background:${i%2===0?"#fff":"#FAFAFA"};border-bottom:${i<g.items.length-1?"1px solid #F8FAFC":"none"}">
+                <div>
+                  <div style="font-weight:600;font-size:13px">${esc(e.concepto)}</div>
+                  <div style="font-size:11px;color:#94A3B8;margin-top:2px">${e.fecha} · ${esc(e.proveedor||"Sin proveedor")}</div>
+                  <div style="font-size:12px;color:#475569;margin-top:2px">${fmtN(e.cantidad)} ${esc(e.unidad)} × ${fmt(e.pu||0)}</div>
+                  ${e.obs?`<div style="font-size:11px;color:#94A3B8;font-style:italic">${esc(e.obs)}</div>`:""}
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;flex-shrink:0">
+                  <div style="font-size:15px;font-weight:700;color:#1E293B">${fmt(e.monto)}</div>
+                  <div style="display:flex;gap:6px">
+                    <button class="btn btn-secondary btn-sm" data-edit-egreso="${e.id}">✏</button>
+                    <button class="btn btn-danger btn-sm" data-del-egreso="${e.id}">🗑</button>
+                  </div>
+                </div>
+              </div>`).join("")}
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    </div>
+  </div>`;
+}
+
+// ── BIND EVENTS ───────────────────────────────────────────────────────────────
+function bindEvents(){
+  // Accordion productos
+  document.querySelectorAll("[data-acc-prod]").forEach(btn=>{
+    btn.addEventListener("click",()=>{const c=btn.dataset.accProd;openAccProd[c]=!openAccProd[c];render();});
+  });
+  document.querySelectorAll("[data-acc-egr]").forEach(btn=>{
+    btn.addEventListener("click",()=>{const c=btn.dataset.accEgr;openAccEgr[c]=!openAccEgr[c];render();});
+  });
+
+  // Filtros registro
+  ["fFi","fFf","fTipo","fCat","fQ"].forEach(id=>{
+    const el=document.getElementById(id);
+    if(!el)return;
+    el.addEventListener("change",e=>{
+      if(id==="fFi")filtros.fi=e.target.value;
+      else if(id==="fFf")filtros.ff=e.target.value;
+      else if(id==="fTipo")filtros.tipo=e.target.value;
+      else if(id==="fCat")filtros.cat=e.target.value;
+      else if(id==="fQ")filtros.q=e.target.value;
+      render();
+    });
+    if(id==="fQ")el.addEventListener("input",e=>{filtros.q=e.target.value;render();});
+  });
+
+  // Excel
+  const btnEx=document.getElementById("btnExcel");
+  if(btnEx)btnEx.addEventListener("click",exportarExcel);
+
+  // Productos form
+  const pNombre=document.getElementById("pNombre");
+  const pCosto=document.getElementById("pCosto");
+  const pPrecio=document.getElementById("pPrecio");
+  if(pCosto&&pPrecio){
+    const updateMargen=()=>{
+      const c=Number(pCosto.value),p=Number(pPrecio.value);
+      const el=document.getElementById("pMargenPreview");
+      if(el&&c>0&&p>0){el.style.display="";el.textContent="Margen: "+((p-c)/p*100).toFixed(1)+"%";}
+      else if(el)el.style.display="none";
+    };
+    pCosto.addEventListener("input",updateMargen);pPrecio.addEventListener("input",updateMargen);
+  }
+  const btnGP=document.getElementById("btnGuardarProd");
+  if(btnGP)btnGP.addEventListener("click",()=>{
+    const nombre=normDisp(document.getElementById("pNombre").value);
+    const categoria=normDisp(document.getElementById("pCategoria").value)||"Sin categoría";
+    const costo=Number(document.getElementById("pCosto").value);
+    const precio=Number(document.getElementById("pPrecio").value);
+    const stock=Number(document.getElementById("pStock").value||0);
+    const stockMin=Number(document.getElementById("pStockMin").value||0);
+    if(!nombre){alert("El nombre es requerido.");return;}
+    if(costo<0||!document.getElementById("pCosto").value){alert("Costo inválido.");return;}
+    if(precio<=0){alert("Precio inválido.");return;}
+    const p={id:editProdId||Date.now(),nombre,categoria,costo,precio,stock,stockMin};
+    if(editProdId)productos=productos.map(x=>x.id===editProdId?p:x);
+    else productos=[...productos,p];
+    editProdId=null;save();render();
+  });
+  const btnCP=document.getElementById("btnCancelProd");
+  if(btnCP)btnCP.addEventListener("click",()=>{editProdId=null;render();});
+  document.querySelectorAll("[data-edit-prod]").forEach(b=>b.addEventListener("click",()=>{editProdId=Number(b.dataset.editProd);render();}));
+  document.querySelectorAll("[data-del-prod]").forEach(b=>b.addEventListener("click",()=>{if(!confirm("¿Eliminar producto?"))return;productos=productos.filter(p=>p.id!==Number(b.dataset.delProd));save();render();}));
+
+  // Ventas form
+  const btnGV=document.getElementById("btnGuardarVenta");
+  if(btnGV)btnGV.addEventListener("click",()=>{
+    const productoId=Number(document.getElementById("vProd").value);
+    const cantidad=Number(document.getElementById("vCant").value);
+    const fecha=document.getElementById("vFecha").value;
+    if(!productoId){alert("Selecciona un producto.");return;}
+    if(cantidad<=0){alert("Cantidad inválida.");return;}
+    if(!fecha){alert("La fecha es requerida.");return;}
+    const v={id:editVentaId||Date.now(),productoId,cantidad,fecha};
+    if(editVentaId){
+      const prev=ventas.find(x=>x.id===editVentaId);
+      productos=productos.map(p=>{if(p.id!==productoId)return p;const diff=(prev&&prev.productoId===p.id?Number(prev.cantidad):0)-cantidad;return{...p,stock:p.stock+diff};});
+      ventas=ventas.map(x=>x.id===editVentaId?v:x);
+    }else{
+      productos=productos.map(p=>p.id===productoId?{...p,stock:p.stock-cantidad}:p);
+      ventas=[...ventas,v];
+    }
+    editVentaId=null;save();render();
+  });
+  const btnCV=document.getElementById("btnCancelVenta");
+  if(btnCV)btnCV.addEventListener("click",()=>{editVentaId=null;render();});
+  document.querySelectorAll("[data-edit-venta]").forEach(b=>b.addEventListener("click",()=>{editVentaId=Number(b.dataset.editVenta);render();}));
+  document.querySelectorAll("[data-del-venta]").forEach(b=>b.addEventListener("click",()=>{
+    if(!confirm("¿Eliminar venta? Se devolverá el stock."))return;
+    const v=ventas.find(x=>x.id===Number(b.dataset.delVenta));
+    if(v)productos=productos.map(p=>p.id===v.productoId?{...p,stock:p.stock+Number(v.cantidad)}:p);
+    ventas=ventas.filter(x=>x.id!==Number(b.dataset.delVenta));
+    save();render();
+  }));
+
+  // Egresos form
+  const btnGE=document.getElementById("btnGuardarEgreso");
+  if(btnGE)btnGE.addEventListener("click",()=>{
+    const concepto=normDisp(document.getElementById("eConcepto").value);
+    const categoria=document.getElementById("eCat").value;
+    const proveedor=document.getElementById("eProveedor").value;
+    const cantidad=Number(document.getElementById("eCant").value);
+    const unidad=document.getElementById("eUnidad").value;
+    const pu=Number(document.getElementById("ePu").value);
+    const obs=document.getElementById("eObs").value;
+    const fecha=document.getElementById("eFecha").value;
+    if(!concepto){alert("El concepto es requerido.");return;}
+    if(cantidad<=0){alert("Cantidad inválida.");return;}
+    if(pu<0||!document.getElementById("ePu").value){alert("Precio inválido.");return;}
+    if(!fecha){alert("La fecha es requerida.");return;}
+    const eg={id:editEgresoId||Date.now(),concepto,categoria,proveedor,obs,cantidad,unidad,pu,monto:cantidad*pu,fecha};
+    if(editEgresoId)egresos=egresos.map(x=>x.id===editEgresoId?eg:x);
+    else egresos=[...egresos,eg];
+    editEgresoId=null;save();render();
+  });
+  const btnCE=document.getElementById("btnCancelEgreso");
+  if(btnCE)btnCE.addEventListener("click",()=>{editEgresoId=null;render();});
+  document.querySelectorAll("[data-edit-egreso]").forEach(b=>b.addEventListener("click",()=>{editEgresoId=Number(b.dataset.editEgreso);render();}));
+  document.querySelectorAll("[data-del-egreso]").forEach(b=>b.addEventListener("click",()=>{if(!confirm("¿Eliminar egreso?"))return;egresos=egresos.filter(x=>x.id!==Number(b.dataset.delEgreso));save();render();}));
+}
+
+// ── EXCEL EXPORT (sin dependencias) ──────────────────────────────────────────
+function exportarExcel(){
+  const mf=getMovsFiltrados();
+  const cols=["Fecha","Tipo","Categoría","Concepto","Cantidad","Unidad","Observación","Monto","Saldo"];
+  const rows=mf.map(m=>[m.fecha,m.tipo,m.categoria,m.concepto,m.cantidad,m.unidad,m.obs,+m.monto.toFixed(2),+m.saldo.toFixed(2)]);
+
+  // Build CSV
+  const csv=[cols,...rows].map(r=>r.map(v=>{
+    const s=String(v==null?"":v).replace(/"/g,'""');
+    return/[,"\n]/.test(s)?`"${s}"`:s;
+  }).join(",")).join("\r\n");
+
+  // UTF-8 BOM so Excel opens correctly with accents
+  const bom="\uFEFF";
+  const blob=new Blob([bom+csv],{type:"text/csv;charset=utf-8"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;a.download="san_roque_"+filtros.fi+"_"+filtros.ff+".csv";
+  document.body.appendChild(a);a.click();
+  document.body.removeChild(a);URL.revokeObjectURL(url);
+}
+
+// ── START ─────────────────────────────────────────────────────────────────────
+window.addEventListener("DOMContentLoaded",init);
+</script>
+</body>
+</html>
